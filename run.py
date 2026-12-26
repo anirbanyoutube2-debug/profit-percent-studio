@@ -17,8 +17,20 @@ for _k, _fn in list(studio.SCENES.items()):
 CTA = {"say": "Follow Profit Percent for more money tips.", "mood": "happy", "gap": 0.2,
        "scene": {"type": "big", "top": "ENJOYING THIS?", "main": "FOLLOW", "sub": "FOR DAILY MONEY MATH", "color": "gold", "size": 210}}
 
+NUM_KEYS = {'size', 'strike', 'decimals', 'from', 'hl'}
+def clean(o):
+    # AI-written scripts sometimes put words where numbers belong (e.g. size: "large"); drop those so defaults apply
+    if isinstance(o, dict):
+        for k in list(o):
+            v = o[k]
+            if k in NUM_KEYS and (isinstance(v, bool) or not isinstance(v, (int, float))): del o[k]
+            else: clean(v)
+    elif isinstance(o, list):
+        for x in o: clean(x)
+
 def prepare(src: Path, dst: Path) -> Path:
     s = json.loads(src.read_text())
+    for _sent in s['sentences']: clean(_sent['scene'])
     s['lead'] = 0.02
     if s['sentences']:
         s['sentences'][0]['scene'] = dict(s['sentences'][0]['scene'], _first=True)
